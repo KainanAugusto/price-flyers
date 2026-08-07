@@ -1,0 +1,30 @@
+{
+  "name": "price-flyers",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=24.0.0",
+    "pnpm": ">=9.15.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "js-yaml@>=5.0.0 <5.2.3": "5.2.3"
+    }
+  },
+  "scripts": {
+    "build": "pnpm --filter @price-flyers/contracts build && pnpm --filter @price-flyers/api build && pnpm --filter @price-flyers/web build",
+    "dev": "pnpm --parallel --filter @price-flyers/api --filter @price-flyers/web dev",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "pnpm --filter @price-flyers/contracts build && pnpm -r --if-present lint",
+    "security:audit": "pnpm audit --prod",
+    "test": "pnpm --filter @price-flyers/contracts build && pnpm -r --if-present test",
+    "typecheck": "pnpm --filter @price-flyers/contracts build && pnpm --filter @price-flyers/contracts typecheck && pnpm --filter @price-flyers/api typecheck && pnpm --filter @price-flyers/web typecheck",
+    "migration:run": "pnpm --filter @price-flyers/api migration:run:dev"
+  },
+  "devDependencies": {
+    "prettier": "3.9.6",
+    "typescript": "5.9.3"
+  }
+}

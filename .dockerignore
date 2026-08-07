@@ -1,0 +1,10 @@
+.git
+.github
+**/.next
+**/coverage
+data
+**/dist
+**/node_modules
+playwright-report
+test-results
+*.log
