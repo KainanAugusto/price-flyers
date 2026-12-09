@@ -1,17 +1,33 @@
+> 🇧🇷 [Leia em português](README.pt-BR.md)
+
 # Price Flyers
 
-> **In English** — Price Flyers extracts offers from supermarket flyers (images or PDFs) with a single multimodal Gemini call, validates the structured output with Zod and puts a human review step before anything is published: the AI never publishes prices on its own. Reviewed offers feed exact-product price comparison and history.
->
-> **Engineering highlights:** one-request rule (every page and crop goes in a single model call) · schema-validated structured output · side-by-side review against the original crop · full manual mode when the AI quota runs out · Next.js 16 + NestJS 11 + PostgreSQL 18 (TypeORM) · Sharp and Poppler for image/PDF preparation · Docker Compose + Caddy · GitHub Actions. In real trials, a dense flyer with four crops returned 8/8 offers in one request.
+Extracts offers from supermarket flyers with a single multimodal AI request, puts every offer through human review, and compares prices for the exact same product.
 
+**Case study:** https://kainan.site/projects/price-flyers
 
-Aplicação pessoal para extrair ofertas de folhetos com uma única requisição multimodal, revisar os dados e comparar preços do mesmo produto exato.
+![Price Flyers review screen: extracted offers next to the original flyer (fictional demo data)](docs/screenshot.webp)
 
-## Estado da V1
+## What it does
 
-A V1 está implementada: cadastro, upload, preparação de imagens/PDFs, extração Gemini em chamada única, revisão visual, modo manual, publicação, busca, ranking e histórico. A IA nunca publica preços automaticamente.
+- Takes supermarket flyers as JPEG, PNG, WebP or PDF.
+- Extracts the offers with one Gemini call and validates the structured output with Zod.
+- Shows each extracted offer next to its crop of the original flyer, so a person can fix it, link it to an exact product, confirm it or reject it.
+- Publishes only reviewed offers. The AI never publishes prices on its own.
+- Lists current prices on the home page and keeps per-product price history in the catalog.
+- If the AI quota runs out, the whole flow still works through manual entry.
 
-## Stack
+## Engineering highlights
+
+- **One-request rule:** an extraction attempt prepares every page and crop, then makes exactly one call to the model. See [docs/architecture.md](docs/architecture.md).
+- **Real trials:** a dense flyer with four crops returned 8/8 offers in a single request. A second, shorter trial confirmed the model tells a per-unit price apart from a per-100 g price.
+- **Schema-validated output:** model responses are checked with Zod schemas shared through `packages/contracts`.
+- **Human in the loop:** side-by-side review against the original crop before anything is published.
+- **Manual fallback:** every step is available without the AI.
+- **Image and PDF preparation** with Sharp and Poppler.
+- **Tests and CI never call the external API.**
+
+## Tech stack
 
 - Next.js 16 + React 19 + Tailwind CSS 4
 - NestJS 11
@@ -21,13 +37,30 @@ A V1 está implementada: cadastro, upload, preparação de imagens/PDFs, extraç
 - Docker Compose + Caddy
 - GitHub Actions
 
-## Pré-requisitos
+```text
+apps/
+├── api/              NestJS, database, upload and extraction
+└── web/              Next.js
+packages/
+└── contracts/        shared schemas and types
+docs/                 architecture and operations
+infra/                Caddy
+scripts/              deploy, backup and restore
+```
 
-- Node.js 24+
-- pnpm 9.15+
-- Docker 29+ e Docker Compose v2+
+## Status
 
-## Desenvolvimento rápido
+V1 is implemented: sign-up, upload, image/PDF preparation, single-call Gemini extraction, visual review, manual mode, publishing, search, ranking and history.
+
+## Free-tier data warning
+
+The Gemini free tier may use inputs and responses to improve Google's products. Upload only public commercial flyers. Do not upload personal, confidential or sensitive data.
+
+## Running locally
+
+Prerequisites: Node.js 24+, pnpm 9.15+, Docker 29+ and Docker Compose v2+.
+
+### Quick development setup
 
 ```bash
 cp .env.example .env
@@ -41,14 +74,14 @@ pnpm dev
 - API: `http://localhost:3001/api`
 - Health: `http://localhost:3001/api/health`
 
-No ambiente local, ajuste também o armazenamento, porque os scripts filtrados do pnpm executam a partir de `apps/api`:
+For local runs, also adjust storage in `.env`, because the filtered pnpm scripts run from `apps/api`:
 
 ```env
 DATABASE_URL=postgresql://price_flyers:change-me@localhost:55432/price_flyers
 FILE_STORAGE_PATH=../../data/flyers
 ```
 
-## Ambiente completo em Docker
+### Full stack in Docker
 
 ```bash
 cp .env.example .env
@@ -57,61 +90,40 @@ docker compose run --rm api node dist/database/migrate.js
 docker compose ps
 ```
 
-Para acesso por Caddy, preencha `BASIC_AUTH_HASH` e configure `APP_HOST`/`APP_ORIGIN`.
+To serve it through Caddy, set `BASIC_AUTH_HASH` and configure `APP_HOST`/`APP_ORIGIN`.
 
-## Fluxo de uso
+### Usage
 
-1. Cadastre o mercado ou deixe a IA detectar o nome.
-2. Envie JPEG, PNG, WebP ou PDF em **Folhetos**.
-3. Informe a validade se ela não estiver legível e clique em **Extrair com IA**.
-4. Revise cada oferta ao lado do recorte original. Crie ou selecione o produto exato.
-5. Confirme todas as ofertas úteis, rejeite as demais e publique o folheto.
-6. Consulte preços vigentes na home e o histórico no catálogo de produtos.
+1. Register the store, or let the AI detect its name.
+2. Upload a JPEG, PNG, WebP or PDF under **Folhetos** (Flyers).
+3. Enter the validity dates if they aren't legible, then click **Extrair com IA** (Extract with AI).
+4. Review each offer next to its original crop. Create or select the exact product.
+5. Confirm the useful offers, reject the rest and publish the flyer.
+6. Check current prices on the home page and price history in the product catalog.
 
-Se a cota acabar, todo o fluxo continua disponível por entrada manual.
+## Tests / CI
 
-## Comandos
+| Command                                    | Purpose                            |
+| ------------------------------------------ | ---------------------------------- |
+| `pnpm dev`                                 | Web and API in watch mode          |
+| `pnpm build`                               | Full build                         |
+| `pnpm lint`                                | Lint all workspaces                |
+| `pnpm typecheck`                           | TypeScript type check              |
+| `pnpm security:audit`                      | Dependency audit                   |
+| `pnpm test`                                | Automated tests                    |
+| `pnpm --filter @price-flyers/api test:e2e` | End-to-end flow against PostgreSQL |
+| `pnpm format`                              | Formatting                         |
+| `pnpm migration:run`                       | Run migrations locally             |
 
-| Comando                                    | Finalidade                     |
-| ------------------------------------------ | ------------------------------ |
-| `pnpm dev`                                 | Web e API em watch mode        |
-| `pnpm build`                               | Build completo                 |
-| `pnpm lint`                                | Lint de todos os workspaces    |
-| `pnpm typecheck`                           | Verificação TypeScript         |
-| `pnpm security:audit`                      | Auditoria de dependências      |
-| `pnpm test`                                | Testes automatizados           |
-| `pnpm --filter @price-flyers/api test:e2e` | Fluxo integrado com PostgreSQL |
-| `pnpm format`                              | Formatação                     |
-| `pnpm migration:run`                       | Executar migrations localmente |
+The GitHub Actions pipeline ([.github/workflows/pipeline.yml](.github/workflows/pipeline.yml)) runs format check, lint, typecheck, dependency audit, migrations, unit tests, the end-to-end suite against a PostgreSQL service and the build, with the extraction provider disabled. Pushes to `main` then build the Docker images and deploy the exact commit over SSH. Tests and CI never call the Gemini API.
 
-## Estrutura
+## Docs
 
-```text
-apps/
-├── api/              NestJS, banco, upload e extração
-└── web/              Next.js
-packages/
-└── contracts/        schemas e tipos compartilhados
-docs/                 arquitetura e operação
-infra/                Caddy
-scripts/              deploy, backup e restore
-```
+Detailed docs are in Portuguese:
 
-## Regra da requisição única
-
-Uma tentativa de extração prepara todas as páginas/recortes e realiza exatamente uma chamada ao modelo. Veja [docs/architecture.md](docs/architecture.md).
-
-Nos ensaios reais da integração, um folheto denso com quatro recortes retornou 8/8 ofertas usando uma requisição; um segundo ensaio curto validou a diferença entre preço por unidade e preço a cada 100 g. Testes automatizados e CI não usam a API externa.
-
-## Segurança do free tier
-
-O free tier do Gemini pode usar entradas e respostas para melhoria dos produtos. Envie apenas folhetos comerciais públicos. Não envie dados pessoais, confidenciais ou sensíveis.
-
-## Documentação
-
-- [Especificação da V1](price-flyer.md)
-- [Arquitetura](docs/architecture.md)
-- [Plano de implementação](docs/implementation-plan.md)
-- [Deploy e CI/CD](docs/deployment.md)
-- [Testes de aceite](docs/acceptance-tests.md)
-- [Decisões](docs/decisions.md)
+- [V1 specification](price-flyer.md)
+- [Architecture](docs/architecture.md)
+- [Implementation plan](docs/implementation-plan.md)
+- [Deployment and CI/CD](docs/deployment.md)
+- [Acceptance tests](docs/acceptance-tests.md)
+- [Decisions](docs/decisions.md)
