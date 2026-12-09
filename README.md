@@ -1,5 +1,10 @@
 # Price Flyers
 
+> **In English** — Price Flyers extracts offers from supermarket flyers (images or PDFs) with a single multimodal Gemini call, validates the structured output with Zod and puts a human review step before anything is published: the AI never publishes prices on its own. Reviewed offers feed exact-product price comparison and history.
+>
+> **Engineering highlights:** one-request rule (every page and crop goes in a single model call) · schema-validated structured output · side-by-side review against the original crop · full manual mode when the AI quota runs out · Next.js 16 + NestJS 11 + PostgreSQL 18 (TypeORM) · Sharp and Poppler for image/PDF preparation · Docker Compose + Caddy · GitHub Actions. In real trials, a dense flyer with four crops returned 8/8 offers in one request.
+
+
 Aplicação pessoal para extrair ofertas de folhetos com uma única requisição multimodal, revisar os dados e comparar preços do mesmo produto exato.
 
 ## Estado da V1
