@@ -59,7 +59,8 @@ jobs:
         run: docker compose build api web
 
   deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # Runs only once the production environment is configured (vars.DEPLOY_PATH and SSH secrets).
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_PATH != ''
     needs: ci
     runs-on: ubuntu-latest
     timeout-minutes: 20
