@@ -5,7 +5,7 @@ import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { ErrorNotice, Loading } from '../../../components/ui';
-import { api, money, shortDate } from '../../../lib/api';
+import { api, basisLabel, money, shortDate } from '../../../lib/api';
 import type { Product } from '../../../lib/types';
 
 type Detail = {
@@ -230,9 +230,12 @@ export default function ProductDetailPage() {
                 </div>
                 <div>
                   <strong className="price">{money(item.price)}</strong>
-                  <span>
-                    por {Number(item.priceBasisQuantity)} {item.priceBasisUnit}
-                  </span>
+                  {basisLabel(item.priceBasisQuantity, item.priceBasisUnit) && (
+                    <span>
+                      por{' '}
+                      {basisLabel(item.priceBasisQuantity, item.priceBasisUnit)}
+                    </span>
+                  )}
                   <span>até {shortDate(item.validUntil)}</span>
                 </div>
               </Link>
@@ -266,8 +269,10 @@ export default function ProductDetailPage() {
                     {item.storeBranch ? ` — ${item.storeBranch}` : ''}
                   </td>
                   <td>
-                    {money(item.price)} / {Number(item.priceBasisQuantity)}{' '}
-                    {item.priceBasisUnit}
+                    {money(item.price)}
+                    {basisLabel(item.priceBasisQuantity, item.priceBasisUnit)
+                      ? ` / ${basisLabel(item.priceBasisQuantity, item.priceBasisUnit)}`
+                      : ''}
                   </td>
                   <td>
                     {item.requiresClub

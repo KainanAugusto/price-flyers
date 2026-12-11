@@ -21,6 +21,8 @@ import type { CreateProductDto, UpdateProductDto } from './product.dto';
 type ObservationRow = {
   offerId: string;
   price: string;
+  priceBasisQuantity: string;
+  priceBasisUnit: 'g' | 'kg' | 'ml' | 'l' | 'un';
   comparisonPrice: string | null;
   comparisonUnit: 'kg' | 'l' | 'un' | null;
   conditionText: string | null;
@@ -161,6 +163,8 @@ export class ProductsService {
       .createQueryBuilder('offer')
       .select('offer.id', 'offerId')
       .addSelect('offer.price', 'price')
+      .addSelect('offer.price_basis_quantity', 'priceBasisQuantity')
+      .addSelect('offer.price_basis_unit', 'priceBasisUnit')
       .addSelect('offer.comparison_price', 'comparisonPrice')
       .addSelect('offer.comparison_unit', 'comparisonUnit')
       .addSelect('offer.condition_text', 'conditionText')

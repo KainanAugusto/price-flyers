@@ -41,6 +41,15 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   return payload as T;
 }
 
+export function basisLabel(
+  quantity: string | number | null | undefined,
+  unit: string | null | undefined,
+): string {
+  const amount = Number(quantity);
+  if (quantity == null || !Number.isFinite(amount) || !unit) return '';
+  return `${amount} ${unit}`;
+}
+
 export function money(value: string | number | null): string {
   if (value === null || Number.isNaN(Number(value))) return '—';
   return new Intl.NumberFormat('pt-BR', {

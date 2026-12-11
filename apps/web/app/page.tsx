@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
 import { Empty, ErrorNotice, Loading } from '../components/ui';
-import { api, money, shortDate } from '../lib/api';
+import { api, basisLabel, money, shortDate } from '../lib/api';
 import type { DashboardData } from '../lib/types';
 
 export default function HomePage() {
@@ -139,10 +139,18 @@ export default function HomePage() {
                     </div>
                     <div>
                       <strong className="price">{money(offer.price)}</strong>
-                      <span>
-                        por {Number(offer.priceBasisQuantity)}{' '}
-                        {offer.priceBasisUnit}
-                      </span>
+                      {basisLabel(
+                        offer.priceBasisQuantity,
+                        offer.priceBasisUnit,
+                      ) && (
+                        <span>
+                          por{' '}
+                          {basisLabel(
+                            offer.priceBasisQuantity,
+                            offer.priceBasisUnit,
+                          )}
+                        </span>
+                      )}
                       <span>até {shortDate(offer.validUntil)}</span>
                     </div>
                   </Link>
